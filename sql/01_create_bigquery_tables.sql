@@ -6,23 +6,23 @@
 -- =====================================================
 
 -- Create datasets
-CREATE SCHEMA IF NOT EXISTS `sage-momentum-472609-n9.saas_churn_raw`
+CREATE SCHEMA IF NOT EXISTS `{{PROJECT}}.saas_churn_raw`
 OPTIONS (
-  location = "US"
+  location = "{{LOCATION}}"
 );
 
-CREATE SCHEMA IF NOT EXISTS `sage-momentum-472609-n9.saas_churn_analytics`
+CREATE SCHEMA IF NOT EXISTS `{{PROJECT}}.saas_churn_analytics`
 OPTIONS (
-  location = "US"
+  location = "{{LOCATION}}"
 );
 
-CREATE SCHEMA IF NOT EXISTS `sage-momentum-472609-n9.saas_churn_ml`
+CREATE SCHEMA IF NOT EXISTS `{{PROJECT}}.saas_churn_ml`
 OPTIONS (
-  location = "US"
+  location = "{{LOCATION}}"
 );
 
 -- Create raw customer churn table
-CREATE OR REPLACE TABLE `sage-momentum-472609-n9.saas_churn_raw.saas_customer_churn_raw` (
+CREATE TABLE IF NOT EXISTS `{{PROJECT}}.saas_churn_raw.saas_customer_churn_raw` (
   company_id STRING,
   billing_month DATE,
   industry STRING,

@@ -1,0 +1,6 @@
+ASSERT (SELECT COUNT(*) = (SELECT COUNT(*) FROM (SELECT DISTINCT company_id,billing_month FROM `{{PROJECT}}.saas_churn_raw.saas_customer_churn_raw`)) FROM `{{PROJECT}}.saas_churn_raw.saas_customer_churn_raw`) AS 'Raw duplicate keys';
+ASSERT (SELECT COUNT(*) FROM `{{PROJECT}}.saas_churn_raw.saas_customer_churn_raw`) = (SELECT COUNT(*) FROM `{{PROJECT}}.saas_churn_analytics.customer_intelligence_monthly`) AS 'Reporting row count mismatch';
+ASSERT NOT EXISTS (SELECT 1 FROM `{{PROJECT}}.saas_churn_analytics.customer_risk_migration` WHERE previous_mrr IS NULL AND mrr_change IS NOT NULL) AS 'Invalid first month change';
+ASSERT NOT EXISTS (SELECT 1 FROM `{{PROJECT}}.saas_churn_ml.customer_churn_predictions` GROUP BY company_id,billing_month HAVING COUNT(*)>1) AS 'Duplicate prediction keys';
+ASSERT (SELECT COUNT(*) FROM `{{PROJECT}}.saas_churn_ml.customer_churn_predictions`) = (SELECT COUNTIF(churn_probability IS NOT NULL) FROM `{{PROJECT}}.saas_churn_analytics.customer_intelligence_monthly`) AS 'Unmatched predictions';
+SELECT COUNT(*) AS customer_month_records, COUNT(DISTINCT company_id) AS unique_companies, SUM(churn) AS churn_events, COUNTIF(is_latest_month AND is_active_account) AS latest_active_accounts, COUNTIF(churn_probability IS NOT NULL) AS scored_accounts FROM `{{PROJECT}}.saas_churn_analytics.customer_intelligence_monthly`;
