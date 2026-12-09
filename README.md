@@ -1,489 +1,126 @@
-# SaaS Customer Churn Intelligence Platform
+# SaaS Customer Churn Intelligence
 
-## Enterprise Churn Analytics | BigQuery, XGBoost & Power BI
+An end-to-end portfolio project for next-month customer churn prediction, risk migration, revenue exposure and retention prioritization. Built with Python, scikit-learn, XGBoost, SHAP, BigQuery, SQL and Power BI.
 
----
+**Synthetic case study:** January 2024–June 2025 observations; July 2025 prediction horizon. This is a historical demonstration using fictional customers, not a live commercial forecast.
 
-## Project Overview
+## Business problem
 
-This project is an end-to-end **SaaS Customer Churn Intelligence Platform** built to simulate a real enterprise analytics workflow for a B2B SaaS company.
+Subscription businesses need to identify customers who may cancel before revenue is lost. This system combines customer engagement, support activity, subscription details and month-to-month behavior to rank future churn risk. Business rules complement model probabilities to produce an actionable review queue. Recommendations are illustrative, not experimentally proven interventions.
 
-The solution helps leadership and customer success teams identify customers at risk of churn, quantify Monthly Recurring Revenue exposure, monitor risk movement over time, prioritize retention outreach, and understand account-level churn drivers.
+## Results at a glance
 
-The project uses **Python** for synthetic enterprise data generation and machine learning, **Google BigQuery** for cloud data warehousing and SQL analytics, **XGBoost** for churn prediction, and **Power BI** for executive dashboards.
+| Metric | V2 result |
+|---|---:|
+| Customer-month observations | 50,276 |
+| Unique companies | 4,360 |
+| Churn events | 1,767 |
+| Active accounts at June 2025 close | 2,593 |
+| Prediction coverage | 100% |
+| Automated tests passed | 50 |
+| Selected model | Logistic Regression |
+| Held-out ROC-AUC | 0.6809 |
+| Held-out Average Precision | 0.0854 |
+| ML intervention accounts (4% policy) | 494 |
+| Combined retention queue | 559 |
 
----
+## Architecture
 
-## Business Problem
-
-SaaS businesses rely heavily on recurring revenue. Customer churn directly impacts Monthly Recurring Revenue, customer lifetime value, growth forecasting, and profitability.
-
-The business needs to answer:
-
-* Which customers are most likely to churn?
-* How much MRR is currently at risk?
-* Which accounts became riskier this month?
-* Which industries or segments are driving churn risk?
-* Which customers should the retention team contact first?
-* What action should customer success take for each account?
-
-This project solves those questions through a complete analytics and business intelligence workflow.
-
----
-
-## Project Objectives
-
-The main objectives of this project are:
-
-1. Generate a realistic B2B SaaS customer-month dataset.
-2. Build a cloud data warehouse layer using BigQuery.
-3. Create SQL-based churn metrics, risk scoring, and migration logic.
-4. Train a churn prediction model using XGBoost.
-5. Build an advanced Power BI dashboard for executives and customer success teams.
-6. Translate analytics into business recommendations and retention actions.
-
----
-
-## Tech Stack
-
-| Layer                | Tools Used            |
-| -------------------- | --------------------- |
-| Data Generation      | Python, Pandas, NumPy |
-| Cloud Data Warehouse | Google BigQuery       |
-| SQL Analytics        | BigQuery Standard SQL |
-| Machine Learning     | XGBoost, Scikit-learn |
-| Data Visualization   | Power BI              |
-| Version Control      | GitHub                |
-
----
-
-## Repository Structure
-
-```text
-saas-customer-churn-intelligence/
-│
-├── data/
-│   └── saas_customer_churn.csv
-│
-├── scripts/
-│   ├── generate_saas_churn_data.py
-│   └── train_churn_xgboost.py
-│
-├── sql/
-│   ├── 01_create_bigquery_tables.sql
-│   ├── 02_create_analytics_table.sql
-│   ├── 03_churn_metrics_and_risk_scores.sql
-│   └── 04_customer_risk_migration.sql
-│
-├── dashboard/
-│   ├── saas_churn_powerbi_dashboard.pbix
-│   └── saas_churn_powerbi_dashboard.pdf
-│
-├── images/
-│   ├── executive_risk_movement.png
-│   ├── retention_operations_cockpit.png
-│   └── customer_360_risk_profile.png
-│
-├── outputs/
-│   ├── model_metrics.csv
-│   ├── feature_importance.csv
-│   └── feature_importance_top15.png
-│
-├── requirements.txt
-├── README.md
-└── .gitignore
+```mermaid
+flowchart TD
+ A[Synthetic V2 customer histories] --> B[Point-in-time features and next-month target]
+ B --> C[Chronological split]
+ C --> D[Training-only preprocessing and model comparison]
+ D --> E[Validation selection and frozen test evaluation]
+ E --> F[Latest active account predictions and SHAP]
+ A --> G[BigQuery raw and analytics tables]
+ F --> H[BigQuery prediction snapshot]
+ G --> I[Integrated customer intelligence view]
+ H --> I
+ I --> J[Power BI executive, retention and Customer 360 pages]
 ```
 
----
+## Data and methodology
 
-## Dataset
+V2 starts with 3,000 accounts and adds 80 each subsequent month. Persistent account stress, stochastic churn and seat-based subscription billing are simulated with seed 42. The original V1 data is preserved for regression tests and archival comparison; reused IDs do not identify the same fictional companies across versions.
 
-The dataset was synthetically generated to represent a realistic B2B SaaS business.
+Features are available at the end of each observation month. Only active rows with a known consecutive next-month outcome are labeled. Current churn, customer status and identifiers are excluded from model inputs. Previous-month features use only consecutive past observations. Encoders, imputers and scaling are fitted on training data only.
 
-Each row represents one company’s monthly subscription, product usage, support activity, revenue, and churn status.
+Training feature months: Jan–Oct 2024. Nov 2024 is reserved for candidate calibration; Dec 2024–Jan 2025 for model/calibration/threshold selection. Feb–May 2025 is the held-out test period. The selected model scores June 2025 active accounts for July 2025.
 
-### Dataset Summary
+## Model performance
 
-| Metric             |                Value |
-| ------------------ | -------------------: |
-| Total Records      |               22,082 |
-| Unique Companies   |                3,000 |
-| Date Range         | Jan 2024 to Jun 2025 |
-| Overall Churn Rate |               11.98% |
+| Held-out metric | Dummy | Logistic Regression | XGBoost |
+|---|---:|---:|---:|
+| Accuracy | 3.27% | 95.63% | 87.17% |
+| Precision | 3.27% | 18.23% | 9.01% |
+| Recall | 100.00% | 9.65% | 32.16% |
+| F1 | 6.33% | 12.62% | 14.08% |
+| ROC-AUC | 0.5000 | 0.6809 | 0.6793 |
+| Average Precision | 0.0327 | 0.0854 | 0.0812 |
 
-### Key Features
+Logistic Regression was selected by validation Average Precision (0.06515), not test metrics. The selected model is uncalibrated; its test Brier score is 0.03099. The 95.63% accuracy is below the approximately 96.73% always-negative baseline. The model offers modest ranking signal but low recall at its benchmark threshold. See [model card](docs/MODEL_CARD.md) and [evaluation outputs](outputs/).
 
-| Feature              | Description                               |
-| -------------------- | ----------------------------------------- |
-| company_id           | Unique customer account ID                |
-| billing_month        | Monthly billing period                    |
-| industry             | Customer industry                         |
-| region               | Customer region                           |
-| company_size         | Small Business, Mid Market, or Enterprise |
-| subscription_tier    | Bronze, Silver, or Gold                   |
-| contract_type        | Monthly or Annual                         |
-| seats_purchased      | Number of purchased seats                 |
-| active_users         | Monthly active users                      |
-| support_tickets      | Number of support tickets raised          |
-| feature_usage_score  | Product adoption score from 0 to 100      |
-| account_health_score | Health indicator from 0 to 100            |
-| tenure_months        | Customer tenure                           |
-| mrr                  | Monthly Recurring Revenue                 |
-| churn                | Churn target variable                     |
-| customer_status      | Active or Churned                         |
+### Benchmark versus operational policy
 
----
+The saved model, CSV predictions and BigQuery flags retain the validation-F1-selected **9% threshold**. Power BI separately uses **4%** for operational review. On validation this changes recall from 10.32% to 50.32% and precision from 12.70% to 5.90%. In the June snapshot the policy flags 494 accounts; another 65 qualify through rule-based High/Critical risk, yielding 559 total. The 4% policy is not a new held-out test result. The workload and false alarms require human review.
 
-## Data Architecture
+## Dashboards
 
-The project follows a modern analytics architecture:
+### Customer Risk Intelligence
+Portfolio risk movement, active MRR, rule-based exposure and ML-assisted intervention metrics.
 
-```text
-Python Synthetic Data Generation
-        ↓
-BigQuery Raw Layer
-        ↓
-BigQuery Analytics Layer
-        ↓
-SQL Metrics, Risk Scoring & Risk Migration
-        ↓
-XGBoost Churn Prediction Model
-        ↓
-Power BI Executive Dashboard
-```
+![Customer Risk Intelligence](images/customer_risk_intelligence.png)
 
----
+### Retention Operations
+Latest active eligible accounts, operational intervention flag, rule-based priority and suggested retention actions.
 
-## BigQuery Data Warehouse Design
+![Retention Operations](images/retention_operations.png)
 
-### 1. Raw Layer
+### Customer 360
+Individual account selection, Active/Churned status filter, monthly history, next-month probability where available and customer-specific recommendations.
 
-The raw table stores the original generated SaaS churn dataset.
+![Customer 360](images/customer_360.png)
 
-```text
-saas_churn_raw.saas_customer_churn_raw
-```
+[Power BI report](dashboard/saas_churn_powerbi_dashboard.pbix) | [PDF export](dashboard/saas_churn_powerbi_dashboard.pdf)
 
-### 2. Analytics Layer
+## Reproduce locally (Windows PowerShell)
 
-The analytics table enriches the raw data with business-ready features such as billing year, billing month label, adoption rate, health segment, and churn risk reason.
+Tested environment: Python 3.13.14. Use the checked-in V2 CSV for exact data fingerprint reproduction; regeneration is optional. From repository root:
 
-```text
-saas_churn_analytics.customer_churn_monthly
-```
-
-### 3. Risk Scoring Layer
-
-The risk scoring table assigns a churn risk score and risk band to every customer-month record.
-
-```text
-saas_churn_analytics.customer_churn_risk_scores
-```
-
-### 4. Risk Migration Layer
-
-The risk migration table tracks how each customer moved between risk bands month-over-month.
-
-```text
-saas_churn_analytics.customer_risk_migration
-```
-
----
-
-## SQL Analytics
-
-The project includes BigQuery SQL scripts for:
-
-* Dataset and table creation
-* Curated analytics table creation
-* Monthly churn rate
-* MRR churn rate
-* User engagement cohorts
-* Churn risk score calculation
-* Customer risk band assignment
-* Month-over-month risk migration analysis
-
-### Risk Band Validation
-
-| Risk Band     | Customer Months | Churn Rate | Total MRR |
-| ------------- | --------------: | ---------: | --------: |
-| Critical Risk |           2,472 |     21.32% |    $5.79M |
-| High Risk     |           5,508 |     18.03% |   $27.88M |
-| Medium Risk   |           9,198 |      9.56% |   $46.52M |
-| Low Risk      |           4,904 |      5.02% |   $23.05M |
-
-The validation confirms that higher-risk segments have significantly higher churn rates, making the risk scoring logic useful for business decision-making.
-
----
-
-## Risk Migration Analysis
-
-A major feature of this project is the **Customer Risk Migration** layer.
-
-Instead of only showing which customers are currently high risk, the dashboard identifies:
-
-* Which customers became riskier this month
-* Which customers improved
-* Which customers stayed stable
-* How much MRR moved into higher-risk categories
-* Which industries are driving risk deterioration
-* Which accounts need executive attention
-
-This transforms the dashboard from a static reporting tool into a decision-support system for customer retention.
-
----
-
-## Machine Learning Model
-
-An XGBoost classifier was trained to predict customer churn using subscription, revenue, usage, support, and account health features.
-
-### Model Performance
-
-| Metric    |  Score |
-| --------- | -----: |
-| Accuracy  | 66.04% |
-| Precision | 19.64% |
-| Recall    | 59.36% |
-| F1 Score  | 29.51% |
-| ROC-AUC   | 67.08% |
-
-For churn use cases, recall is especially important because the business wants to identify as many potential churners as possible before they leave.
-
-The model is designed to support a retention workflow where customer success teams review predicted high-risk accounts and prioritize outreach.
-
-### Top Churn Drivers
-
-The XGBoost model identified the following major churn drivers:
-
-1. Customer health segment
-2. Monthly contract type
-3. Low usage and high support burden
-4. User adoption rate
-5. Subscription tier
-6. Account health score
-7. Feature usage score
-8. Billing month pattern
-9. Monthly recurring revenue
-10. Customer tenure
-
----
-
-## Power BI Dashboard
-
-The final Power BI dashboard contains three advanced pages.
-
----
-
-## Page 1: Executive Risk Movement Command Center
-
-<img width="1920" height="1200" alt="Executive Risk Command Center" src="https://github.com/user-attachments/assets/b88e1b28-d899-460d-833e-844b399c7601" />
-
-
-This page is designed for executive leadership.
-
-It shows month-over-month customer risk movement and highlights where revenue exposure is increasing.
-
-### Key Features
-
-* Current MRR
-* MRR at risk
-* Worsened MRR
-* Worsened accounts
-* Improved accounts
-* Average risk score
-* Customer risk migration matrix
-* Account movement status
-* MRR exposure by migration path
-* Industries driving risk deterioration
-* Executive watchlist of deteriorating accounts
-* Executive insight summary
-
-### Business Value
-
-This page helps leadership understand not just current churn risk, but how customer risk is changing over time.
-
----
-
-## Page 2: Retention Operations Cockpit
-
-<img width="1920" height="1200" alt="Retention Operations Cockpit" src="https://github.com/user-attachments/assets/534e23b8-2b78-44e5-8034-677d6da9a3a4" />
-
-
-This page is designed for customer success and retention teams.
-
-It converts analytics into a prioritized action queue.
-
-### Key Features
-
-* Retention queue accounts
-* Retention queue MRR
-* P1 immediate action accounts
-* P1 MRR exposure
-* Average retention priority score
-* Retention action queue
-* Account risk map
-* Primary churn risk drivers
-* MRR exposure by recommended action
-* Retention priority distribution
-
-### Business Value
-
-This page helps customer success teams identify which customers to contact first, why they are at risk, and what retention action should be taken.
-
----
-
-## Page 3: Customer 360 Risk Profile
-
-<img width="1770" height="1020" alt="Customer 360 Risk Profile" src="https://github.com/user-attachments/assets/c67120bb-51e5-422a-99df-3bc98e6b3488" />
-
-
-This page provides account-level analysis for customer success teams.
-
-Users can select an account and view the full customer risk profile.
-
-### Key Features
-
-* Account selector
-* Current MRR
-* Risk band
-* Risk score
-* Risk movement
-* Health score
-* Risk score trend
-* MRR trend
-* Feature usage trend
-* Support ticket trend
-* Monthly account history
-* Recommended next-best action
-
-### Business Value
-
-This page allows customer success teams to investigate individual accounts and understand the reason behind each customer’s churn risk.
-
----
-
-## Business Recommendations
-
-Based on the analysis, the following actions are recommended:
-
-1. Prioritize accounts that worsened into Critical or High Risk segments.
-2. Focus retention outreach on high-MRR customers with low usage and high support tickets.
-3. Offer annual contract incentives to monthly customers with high churn risk.
-4. Launch product adoption campaigns for accounts with weak feature usage.
-5. Assign specialist support to customers with high ticket volume.
-6. Monitor risk migration monthly to detect early deterioration.
-7. Use Customer 360 analysis before retention calls to personalize outreach.
-
----
-
-## Business Impact
-
-This solution enables a SaaS business to:
-
-* Detect churn risk earlier
-* Quantify revenue exposure
-* Prioritize customer success resources
-* Improve retention planning
-* Reduce preventable MRR churn
-* Support data-driven executive decision-making
-
----
-
-## How to Run This Project
-
-### 1. Clone the Repository
-
-```bash
-git clone https://github.com/sharath-redddy/saas-customer-churn-intelligence.git
-cd saas-customer-churn-intelligence
-```
-
-### 2. Install Dependencies
-
-```bash
-pip install -r requirements.txt
-```
-
-### 3. Generate Synthetic Data
-
-```bash
-python scripts/generate_saas_churn_data.py
-```
-
-This creates:
-
-```text
-data/saas_customer_churn.csv
-```
-
-### 4. Load Data into BigQuery
-
-Upload the generated CSV into:
-
-```text
-sage-momentum-472609-n9.saas_churn_raw.saas_customer_churn_raw
-```
-
-### 5. Run SQL Scripts
-
-Run the SQL scripts in this order:
-
-```text
-sql/01_create_bigquery_tables.sql
-sql/02_create_analytics_table.sql
-sql/03_churn_metrics_and_risk_scores.sql
-sql/04_customer_risk_migration.sql
-```
-
-### 6. Train the Machine Learning Model
-
-```bash
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m pip check
 python scripts/train_churn_xgboost.py
+python scripts/predict_churn.py
+python scripts/explain_churn.py
+python -m pytest tests -q
+python scripts/run_sql.py --stage local
 ```
 
-The model exports metrics and feature importance files into the `outputs/` folder.
+Stop if any command fails. The training filename is historical: it compares all three candidates. The fitted `models/churn_pipeline.joblib` is generated locally and is not tracked. Never load untrusted serialized models. `requirements.txt` pins direct dependencies; `requirements-lock.txt` captures the tested installed package versions on Windows (install it instead for closer reproduction). Results can vary across platforms. To regenerate the V2 CSV, run `python scripts/generate_saas_churn_v2.py` before training; keep V1 intact.
 
-### 7. Open Power BI Dashboard
+## Optional cloud workflow
 
-Open:
+Configure `.env` from `.env.example`, authenticate with `gcloud auth application-default login`, and follow [BigQuery setup](docs/BIGQUERY_SETUP.md). Cloud loaders replace named snapshot tables, so use a dedicated project and review costs. Refresh the PBIX only after warehouse validation; adjust its connection to your own project as necessary. PDF and PNG previews do not require cloud credentials.
 
-```text
-dashboard/saas_churn_powerbi_dashboard.pbix
-```
+## Repository guide
 
----
+- `data/`: V1 archive and V2 synthetic CSV.
+- `scripts/`: simulation, features, splitting, training, inference, explanation and cloud loading.
+- `sql/`: warehouse initialization, transformations, migration, prediction integration and validation.
+- `tests/`: unit and integration checks (run after generating model artifacts).
+- `models/`: model metadata and locally generated pipeline.
+- `outputs/`: evaluation, threshold analysis, predictions and explanations.
+- `dashboard/`, `images/`: Power BI report and static exports.
+- `docs/`: methodology, architecture, data dictionary, model card and dashboard policies.
 
-## Key Skills Demonstrated
+## Documentation
 
-* End-to-end analytics project development
-* Synthetic enterprise data generation
-* Cloud data warehousing with BigQuery
-* SQL transformation and analytics modeling
-* SaaS KPI development
-* Churn risk scoring
-* Customer risk migration analysis
-* Machine learning with XGBoost
-* Feature importance interpretation
-* Power BI dashboard design
-* Customer success action queue design
-* Executive storytelling
-* Business recommendations from data
+[Architecture](docs/ARCHITECTURE.md) · [Data dictionary](docs/DATA_DICTIONARY.md) · [Model card](docs/MODEL_CARD.md) · [Power BI and KPI definitions](docs/POWER_BI.md) · [ML workflow](docs/ML_WORKFLOW.md) · [BigQuery](docs/BIGQUERY_SETUP.md) · [Simulation](docs/SYNTHETIC_V2.md) · [V2 migration](docs/V2_MIGRATION.md)
 
----
+## Limitations
 
-## Project Highlights
-
-* Generated 22K+ customer-month records for a realistic B2B SaaS business.
-* Built BigQuery analytics tables for churn, MRR, engagement, and risk scoring.
-* Created customer risk migration logic to track month-over-month risk movement.
-* Trained an XGBoost model to predict churn and identify churn drivers.
-* Designed a 3-page Power BI dashboard with executive, operational, and account-level views.
-* Built a retention action queue and Customer 360 profile for customer success teams.
-
----
-
-## Final Outcome
-
-This project demonstrates how a modern data analyst can combine Python, BigQuery, SQL, machine learning, and Power BI to build an enterprise-style SaaS churn intelligence solution.
-
-The final dashboard helps executives monitor churn movement, quantify MRR exposure, and guide customer success teams toward the accounts most likely to benefit from retention action.
+All data are synthetic. Model generalization to real customers, probability calibration, intervention effectiveness, financial benefits and actual retention capacity are unproven. Historical rows without a genuine prediction remain null. Revenue exposure is not guaranteed lost revenue. This is a reproducible analytics and ML portfolio demonstration, not a production-ready decision engine.

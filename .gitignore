@@ -19,3 +19,7 @@ models/*.joblib
 
 # Power BI temp files
 *.tmp
+
+# Safe generated model metadata
+!models/model_metadata.json
+.pytest_cache/

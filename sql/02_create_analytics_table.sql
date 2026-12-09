@@ -3,7 +3,7 @@
 -- Creates curated analytics table from raw SaaS churn data
 -- =====================================================
 
-CREATE OR REPLACE TABLE `sage-momentum-472609-n9.saas_churn_analytics.customer_churn_monthly` AS
+CREATE OR REPLACE TABLE `{{PROJECT}}.saas_churn_analytics.customer_churn_monthly` AS
 SELECT
   company_id,
   billing_month,
@@ -28,15 +28,17 @@ SELECT
   churn,
   customer_status,
 
-  ROUND(SAFE_DIVIDE(active_users, seats_purchased), 4) AS user_adoption_rate,
+  SAFE_DIVIDE(active_users, NULLIF(seats_purchased, 0)) AS user_adoption_rate,
 
   CASE
+    WHEN account_health_score IS NULL THEN 'Unknown Risk'
     WHEN account_health_score < 40 THEN 'High Risk'
     WHEN account_health_score BETWEEN 40 AND 69 THEN 'Medium Risk'
     ELSE 'Low Risk'
   END AS health_segment,
 
   CASE
+    WHEN feature_usage_score IS NULL OR support_tickets IS NULL THEN 'Unknown'
     WHEN feature_usage_score < 40 AND support_tickets >= 6 THEN 'Low Usage + High Support'
     WHEN feature_usage_score < 40 THEN 'Low Product Usage'
     WHEN support_tickets >= 6 THEN 'High Support Burden'
@@ -45,4 +47,4 @@ SELECT
 
   CURRENT_TIMESTAMP() AS transformed_at
 
-FROM `sage-momentum-472609-n9.saas_churn_raw.saas_customer_churn_raw`;
+FROM `{{PROJECT}}.saas_churn_raw.saas_customer_churn_raw`;
