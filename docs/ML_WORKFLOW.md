@@ -21,3 +21,6 @@ All local training uses `data/saas_customer_churn_v2.csv`. V1 remains at `data/s
 - Feature importance: held-out permutation Average Precision; SHAP on latest active customers explains base-model log-odds, not calibrated probabilities or causal effects. Correlated variables can share importance. Do not interpret SHAP as treatment effects.
 - Results: `outputs/model_metrics.csv` is the authoritative selected test result; `model_comparison.csv` includes all candidates and partitions; `threshold_analysis.csv` is validation only. Average Precision is a PR summary, not trapezoidal PR-AUC. See confusion matrix, calibration and ranking curves. False positives consume retention capacity; false negatives miss at-risk customers. Costs and intervention effects are unknown.
 - V2 uses staggered acquisitions and persistent behavioral patterns, with stochastic churn. V1 and V2 are independent simulations; matching customer IDs do not represent the same businesses. Generalization to real SaaS businesses is unproven. No cloud or dashboard validation is implied.
+
+
+See [Power BI policy](POWER_BI.md) for the separate 4% intervention policy; the stored model benchmark remains at 9%.
