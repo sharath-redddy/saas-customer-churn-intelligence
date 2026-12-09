@@ -12,8 +12,8 @@ def data():
 
 def test_partition_counts(data):
     parts = chronological_split(data)
-    assert sum(map(len, parts.values())) == 19082
-    assert len(pd.concat(parts.values()).drop_duplicates(['company_id', 'billing_month'])) == 19082
+    assert sum(map(len, parts.values())) == data.churn_next_month.notna().sum()
+    assert len(pd.concat(parts.values()).drop_duplicates(['company_id', 'billing_month'])) == data.churn_next_month.notna().sum()
 
 
 def test_feature_boundaries(data):
@@ -53,6 +53,6 @@ def test_invalid_boundaries(data):
 
 def test_summary(data):
     s = split_summary(chronological_split(data))
-    assert s.positive.sum() == 2202
-    assert s.negative.sum() == 16880
+    assert s.positive.sum() == data.churn_next_month.eq(1).sum()
+    assert s.negative.sum() == data.churn_next_month.eq(0).sum()
     assert (s.positive + s.negative).equals(s.records)

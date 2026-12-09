@@ -120,7 +120,7 @@ def main():
     importance.head(15).sort_values('importance').plot.barh(x='feature',y='importance',legend=False); saveplot('feature_importance_top15.png')
     joblib.dump(bundle,MODELS/'churn_pipeline.joblib')
     meta={k:v for k,v in bundle.items() if k not in ('pipeline','calibrator')}
-    meta.update(calibration='sigmoid' if bundle['calibrator'] is not None else 'none', calibration_month=str(calibration.billing_month.min().date()),selection_start=str(selection.billing_month.min().date()),selection_end=str(selection.billing_month.max().date()),threshold_policy='maximum validation F1; tie: higher recall, then lower threshold',risk_policy='High >= threshold; Medium >= threshold/2; else Low; operational heuristic',python=platform.python_version(),dependencies={k:version(k) for k in ['pandas','numpy','scikit-learn','xgboost','joblib']},test_metrics=final)
+    meta.update(dataset_file=DATA_PATH.name, dataset_sha256=hashlib.sha256(DATA_PATH.read_bytes()).hexdigest(), calibration='sigmoid' if bundle['calibrator'] is not None else 'none', calibration_month=str(calibration.billing_month.min().date()),selection_start=str(selection.billing_month.min().date()),selection_end=str(selection.billing_month.max().date()),threshold_policy='maximum validation F1; tie: higher recall, then lower threshold',risk_policy='High >= threshold; Medium >= threshold/2; else Low; operational heuristic',python=platform.python_version(),dependencies={k:version(k) for k in ['pandas','numpy','scikit-learn','xgboost','joblib']},test_metrics=final)
     (MODELS/'model_metadata.json').write_text(json.dumps(meta,indent=2),encoding='utf-8')
     score_history(raw,bundle).to_csv(OUT/'churn_predictions.csv',index=False)
     print(pd.DataFrame(comparisons).to_string(index=False))

@@ -1,5 +1,5 @@
 {
-  "threshold": 0.12,
+  "threshold": 0.09,
   "features": [
     "industry",
     "region",
@@ -23,9 +23,11 @@
     "mrr_previous",
     "mrr_change"
   ],
-  "model_name": "xgboost",
-  "model_version": "c235f5e44e17",
+  "model_name": "logistic_regression",
+  "model_version": "295575d10a13",
   "first_scoring_month": "2025-02-01",
+  "dataset_file": "saas_customer_churn_v2.csv",
+  "dataset_sha256": "fd6b0d7d50fcc89d0456d350deb2b9c1385af5ed1e3cb0a9419acfbb0015b542",
   "calibration": "none",
   "calibration_month": "2024-11-01",
   "selection_start": "2024-12-01",
@@ -41,14 +43,14 @@
     "joblib": "1.6.0"
   },
   "test_metrics": {
-    "model": "xgboost",
-    "accuracy": 0.6771697070204533,
-    "precision": 0.14457831325301204,
-    "recall": 0.49122807017543857,
-    "f1": 0.22340425531914893,
-    "roc_auc": 0.610254268149005,
-    "average_precision": 0.14333738665884801,
-    "brier": 0.08445747196674347,
-    "threshold": 0.12
+    "model": "logistic_regression",
+    "accuracy": 0.9563347983948022,
+    "precision": 0.18232044198895028,
+    "recall": 0.09649122807017543,
+    "f1": 0.12619502868068833,
+    "roc_auc": 0.6808868278954994,
+    "average_precision": 0.08540369644613997,
+    "brier": 0.030991485539360566,
+    "threshold": 0.09
   }
 }

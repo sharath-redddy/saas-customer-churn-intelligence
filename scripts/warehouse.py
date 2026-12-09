@@ -3,7 +3,7 @@ import os,re
 from pathlib import Path
 import pandas as pd
 ROOT=Path(__file__).resolve().parents[1]
-RAW=ROOT/'data/saas_customer_churn.csv'
+RAW=ROOT/'data/saas_customer_churn_v2.csv'
 PRED=ROOT/'outputs/churn_predictions.csv'
 RAW_COLUMNS='company_id billing_month industry region company_size subscription_tier contract_type seats_purchased active_users support_tickets feature_usage_score account_health_score tenure_months mrr churn customer_status'.split()
 PRED_COLUMNS='company_id billing_month prediction_month churn_probability predicted_churn model_risk_category model_version'.split()

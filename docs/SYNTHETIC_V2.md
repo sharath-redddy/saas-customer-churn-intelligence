@@ -1,0 +1,7 @@
+# Synthetic dataset V2 candidate
+
+Run `python scripts/generate_saas_churn_v2.py` from the repository root. The default output is `data/saas_customer_churn_v2.csv`; the canonical V1 CSV is not modified. Run `python -m pytest tests/test_synthetic_v2.py -v`.
+
+Assumptions: 3,000 initial accounts and 80 acquisitions per subsequent month, January 2024–June 2025; seed 42; persistent mean-reverting account stress with random shocks and recovery, heterogeneous customer baselines and stochastic churn. The churn hazard is bounded between 0.3% and 22% per account-month; these are fictional parameters, not industry benchmarks. MRR now uses purchased seats rather than active seats, with occasional seat expansion/contraction; this is an intentional subscription billing assumption. Annual/monthly contract risk is simulated, not a literal renewal schedule. Churn events are terminal. New acquisitions may churn in their first month. No prediction accuracy is guaranteed.
+
+The existing 16-column schema and chronological split boundaries are preserved. V1 and V2 are independent simulations, not a continuation of the same customer histories; IDs are reused only as synthetic identifiers. Do not join the two versions. Before promoting V2, archive V1 outputs and dataset, update dataset-specific tests, verify new-account migration semantics, retrain and regenerate predictions, then reload the warehouse and validate all Power BI metrics. Do not upload the candidate into the existing warehouse yet. 

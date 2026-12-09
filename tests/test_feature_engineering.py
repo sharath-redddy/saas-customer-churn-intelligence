@@ -64,7 +64,7 @@ def test_duplicate_rejected():
 
 
 def test_original_data():
-    data = engineer_features(build_next_month_target(pd.read_csv(DATA_PATH)))
+    data = engineer_features(build_next_month_target(pd.read_csv(DATA_PATH.with_name("saas_customer_churn.csv"))))
     labeled = data.loc[data.churn_next_month.notna()]
     assert len(labeled) == 19082
     assert len(model_inputs(labeled)) == 19082

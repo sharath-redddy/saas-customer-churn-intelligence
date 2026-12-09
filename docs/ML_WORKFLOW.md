@@ -9,7 +9,7 @@ python scripts/explain_churn.py
 python -m pytest tests -q
 ```
 
-All local training uses the bundled CSV. The legacy model and scaler are superseded; only `models/churn_pipeline.joblib` is used by inference. Never load untrusted joblib files. Regenerate artifacts in the intended environment rather than transferring fitted binaries across dependency versions.
+All local training uses `data/saas_customer_churn_v2.csv`. V1 remains at `data/saas_customer_churn.csv` for regression tests and archival comparison. The legacy model and scaler are superseded; only `models/churn_pipeline.joblib` is used by inference. Never load untrusted joblib files. Regenerate artifacts in the intended environment rather than transferring fitted binaries across dependency versions.
 
 ## Evaluation protocol
 
@@ -20,4 +20,4 @@ All local training uses the bundled CSV. The legacy model and scaler are superse
 - High risk: probability >= selected threshold; Medium: >= half threshold but below threshold; Low: below half threshold. These are heuristic operational bands, distinct from SQL rule-based bands. No Critical ML band is asserted.
 - Feature importance: held-out permutation Average Precision; SHAP on latest active customers explains base-model log-odds, not calibrated probabilities or causal effects. Correlated variables can share importance. Do not interpret SHAP as treatment effects.
 - Results: `outputs/model_metrics.csv` is the authoritative selected test result; `model_comparison.csv` includes all candidates and partitions; `threshold_analysis.csv` is validation only. Average Precision is a PR summary, not trapezoidal PR-AUC. See confusion matrix, calibration and ranking curves. False positives consume retention capacity; false negatives miss at-risk customers. Costs and intervention effects are unknown.
-- Synthetic dataset has no new customer arrivals, high cumulative churn and limited persistent behavioral signal. Generalization to real SaaS businesses is unproven. No cloud or dashboard validation is implied.
+- V2 uses staggered acquisitions and persistent behavioral patterns, with stochastic churn. V1 and V2 are independent simulations; matching customer IDs do not represent the same businesses. Generalization to real SaaS businesses is unproven. No cloud or dashboard validation is implied.

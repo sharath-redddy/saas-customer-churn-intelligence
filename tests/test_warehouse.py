@@ -3,7 +3,7 @@ import pytest
 from scripts.warehouse import RAW,validate,render,PRED_COLUMNS
 
 def test_raw():
-    assert validate(pd.read_csv(RAW))==dict(records=22082,companies=3000,churn_events=2645,latest_active=355)
+    assert validate(pd.read_csv(RAW))==dict(records=50276,companies=4360,churn_events=1767,latest_active=2593)
 
 def test_duplicate():
     raw=pd.read_csv(RAW); raw=pd.concat([raw,raw.iloc[:1]])

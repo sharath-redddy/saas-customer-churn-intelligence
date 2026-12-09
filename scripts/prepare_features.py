@@ -3,7 +3,7 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA_PATH = ROOT / 'data' / 'saas_customer_churn.csv'
+DATA_PATH = ROOT / 'data' / 'saas_customer_churn_v2.csv'
 
 
 def build_next_month_target(df: pd.DataFrame) -> pd.DataFrame:
